@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import fs from 'node:fs';
 import path from 'node:path';
+import { SECURITY_HEADERS } from './src/lib/security-headers';
 
 /** 版本号以 package.json 为单一来源，构建时注入 process.env.APP_VERSION（/api/status 使用） */
 function readAppVersion(): string {
@@ -22,6 +23,11 @@ const nextConfig: NextConfig = {
   env: { APP_VERSION: readAppVersion() },
   // 采集站/豆瓣等上游地址在运行时由用户配置，构建期无法枚举，关闭图片优化改用 <img>
   images: { unoptimized: true },
+  async headers() {
+    // 页面、接口和静态资源同一套头：CSP 由文档响应约束页面，
+    // nosniff 对脚本和样式同样有效。
+    return [{ source: '/(.*)', headers: SECURITY_HEADERS }];
+  },
 };
 
 export default nextConfig;
