@@ -59,4 +59,8 @@ export const SECURITY_HEADERS: { key: string; value: string }[] = [
   // 线上响应已有此头（边缘层）。应用层显式再写一次，避免只存在于托管配置里、
   // 换运行环境后丢失。与现有值相同，重复下发不会改变行为。
   { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'Referrer-Policy', value: 'no-referrer' },
+  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
 ];

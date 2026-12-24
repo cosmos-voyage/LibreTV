@@ -14,14 +14,25 @@ function directive(name: string): string {
 }
 
 describe('security headers', () => {
-  it('只下发 Report-Only，并保留 nosniff', () => {
+  it('只下发 Report-Only，并带上基础安全响应头与禁索引头', () => {
     expect(SECURITY_HEADERS.map((header) => header.key)).toEqual([
       'Content-Security-Policy-Report-Only',
       'X-Content-Type-Options',
+      'X-Frame-Options',
+      'Referrer-Policy',
+      'Permissions-Policy',
+      'X-Robots-Tag',
     ]);
     expect(CSP_REPORT_ONLY_HEADER_NAME).toBe('Content-Security-Policy-Report-Only');
     expect(SECURITY_HEADERS[0]?.value).toBe(CONTENT_SECURITY_POLICY_REPORT_ONLY);
     expect(SECURITY_HEADERS[1]).toEqual({ key: 'X-Content-Type-Options', value: 'nosniff' });
+    expect(SECURITY_HEADERS[2]).toEqual({ key: 'X-Frame-Options', value: 'SAMEORIGIN' });
+    expect(SECURITY_HEADERS[3]).toEqual({ key: 'Referrer-Policy', value: 'no-referrer' });
+    expect(SECURITY_HEADERS[4]).toEqual({
+      key: 'Permissions-Policy',
+      value: 'camera=(), microphone=(), geolocation=()',
+    });
+    expect(SECURITY_HEADERS[5]).toEqual({ key: 'X-Robots-Tag', value: 'noindex, nofollow' });
     expect(SECURITY_HEADERS.some((header) => header.key === 'Content-Security-Policy')).toBe(false);
     expect(SECURITY_HEADERS.some((header) => header.key === 'Strict-Transport-Security')).toBe(false);
   });
